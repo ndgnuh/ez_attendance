@@ -102,7 +102,25 @@ class AttendanceScoringRule {
   }
 }
 
+/// Luật tính điểm chuyên cần
+/// - Số lần lên bảng >= tier 1 thì được 0.5
+/// - Số lần lên bảng >= tier 2 thì được 1.0
 class ContributionScoringRule({
-required final int firstTierRequirement,
-required final int secondTierRequirement,
-});
+  required final int firstTierRequirement,
+  required final int secondTierRequirement,
+}) {
+  factory ContributionScoringRule.strict() =>
+      .new(firstTierRequirement: 1, secondTierRequirement: 3);
+  factory ContributionScoringRule.relax() =>
+      .new(firstTierRequirement: 1, secondTierRequirement: 2);
+
+  double score(int contributionCount) {
+    if (contributionCount >= secondTierRequirement) {
+      return 1;
+    }
+    if (contributionCount >= firstTierRequirement) {
+      return 0.5;
+    }
+    return 0.0;
+  }
+}
