@@ -53,10 +53,10 @@ class _AddValue extends ContributionUpdateMode {
 
 /// Process contributions in batch.
 Future<void> batchAddContribution({
-  required final AppDatabase db,
-  required final int sessionId,
-  required final List<String> studentIds,
-  required final ContributionUpdateMode mode,
+  required AppDatabase db,
+  required int sessionId,
+  required List<String> studentIds,
+  required ContributionUpdateMode mode,
 }) async {
   /// Get attendance data
   final attendanceData = await db.transaction(() async {

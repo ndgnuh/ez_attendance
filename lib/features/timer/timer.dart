@@ -29,8 +29,8 @@ final currentTimeLeftProvider = Provider((ref) {
 });
 
 void setVibrationTimer({
-  required final Ref ref,
-  required final Duration duration,
+  required Ref ref,
+  required Duration duration,
 }) {
   final timer = ref.read(currentTimerProvider);
   if (timer?.isActivate ?? false) {

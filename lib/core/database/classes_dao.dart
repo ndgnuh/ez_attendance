@@ -300,9 +300,9 @@ extension CourseClassesDao on AppDatabase {
   }
 
   Future<void> updateClassPeriods({
-    required final int classId,
-    final PeriodData? startPeriod,
-    final PeriodData? endPeriod,
+    required int classId,
+    PeriodData? startPeriod,
+    PeriodData? endPeriod,
   }) async {
     assert(startPeriod != null || endPeriod != null);
     final stmt = update(courseClass);

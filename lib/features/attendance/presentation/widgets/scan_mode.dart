@@ -28,9 +28,9 @@ class _AttendanceScannerState extends State<AttendanceScanner> {
   int get sessionId => widget.sessionId;
 
   Future<AttendanceData?> ensureAttendanceData({
-    required final AppDatabase db,
-    required final AppRouter router,
-    required final String studentId,
+    required AppDatabase db,
+    required AppRouter router,
+    required String studentId,
   }) async {
     /// Check student ID
     /// If student ID is not available

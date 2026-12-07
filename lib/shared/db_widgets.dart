@@ -7,9 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 Stream<StudentData?> _queryStudent({
-  required final Ref ref,
-  required final String id,
-  required final bool notNull,
+  required Ref ref,
+  required String id,
+  required bool notNull,
 }) async* {
   final db = await ref.watch(databaseProvider.future);
   final stmt = db.select(db.student);

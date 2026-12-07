@@ -15,11 +15,11 @@ typedef UserDefaults =
 
 /// Add session from inputs
 Future<void> addSession({
-  required final AppDatabase db,
-  required final int classId,
-  required final DateTime day,
-  required final TimeOfDay startTime,
-  required final TimeOfDay endTime,
+  required AppDatabase db,
+  required int classId,
+  required DateTime day,
+  required TimeOfDay startTime,
+  required TimeOfDay endTime,
 }) async {
   // convert to database time
   final startTime_ = day.copyWith(
@@ -65,8 +65,8 @@ Future<void> addSession({
 
 /// Get default session time from the db and current time
 Future<UserDefaults> getDefaultSessionTime({
-  required final AppDatabase db,
-  required final int classId,
+  required AppDatabase db,
+  required int classId,
 }) async {
   final dbStartPeriod = db.period.createAlias("startPeriod");
   final dbEndPeriod = db.period.createAlias("dbEndPeriod");

@@ -29,8 +29,8 @@ extension _StringHelper on String {
 /// Otherwise, consider the whole text as a filter,
 /// standard string matching stuff.
 Selectable<StudentData> searchStudents({
-  required final AppDatabase db,
-  required final String searchQuery,
+  required AppDatabase db,
+  required String searchQuery,
 }) {
   final stmt = db.select(db.student);
 
@@ -120,7 +120,7 @@ extension StudentSearch on AppDatabase {
   }
 
   Selectable<StudentSearchResult> _searchStudentStmt(
-    final String searchKey,
+    String searchKey,
   ) {
     final stmt = select(student);
     stmt.where(
