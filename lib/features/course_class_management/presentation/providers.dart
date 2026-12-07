@@ -3,7 +3,7 @@ import 'package:riverpod/riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/database_service.dart';
-import '../../../types.dart';
+import '../../../types/types.dart';
 
 class SemesterNotifier extends Notifier<SemesterData?> {
   static final provider = NotifierProvider(

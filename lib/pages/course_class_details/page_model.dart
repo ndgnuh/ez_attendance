@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../core/database/database.dart';
-import '../../core/enums.dart';
+import '../../types/enums.dart';
 import 'page_aspect.dart';
 
 /// Provides the course class shown by the course class details page to its

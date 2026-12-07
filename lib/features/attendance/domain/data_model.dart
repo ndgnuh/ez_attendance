@@ -1,4 +1,4 @@
-export './../../../core/enums.dart';
+export '../../../types/enums.dart';
 
 enum ScanningMode {
   markAttend,

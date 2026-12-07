@@ -3,7 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/database_service.dart';
-import '../../core/enums.dart';
+import '../../types/enums.dart';
 import '../../shared/dialogs.dart';
 import 'page_model.dart';
 import 'page_scope.dart';

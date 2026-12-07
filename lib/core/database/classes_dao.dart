@@ -1,9 +1,9 @@
 import 'package:diacritic/diacritic.dart';
 import 'package:drift/drift.dart';
 
-import '../../types.dart';
+import '../../types/types.dart';
 import '../database_service.dart';
-import '../enums.dart';
+import '../../types/enums.dart';
 
 /// Infer management email from student name and student's id
 String _autoEmail({required String studentName, required studentId}) {

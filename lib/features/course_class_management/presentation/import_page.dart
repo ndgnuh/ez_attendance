@@ -10,7 +10,7 @@ import '../../../core/database_service.dart';
 import '../domain/import_logic_qldt.dart';
 import '../domain/import_logic_sohoa.dart';
 import '../domain/models.dart';
-import '../../../types.dart';
+import '../../../types/types.dart';
 import './providers.dart';
 import 'widgets/import_preview.dart';
 import 'widgets/semester_searcher.dart';

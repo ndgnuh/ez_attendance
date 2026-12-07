@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import '../enums.dart';
+import '../../types/enums.dart';
 
 class DayOfWeekConverter extends TypeConverter<DayOfWeek, int> {
   static const instance = DayOfWeekConverter();

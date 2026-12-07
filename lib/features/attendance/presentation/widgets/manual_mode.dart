@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../core/database_service.dart';
-import '../../../../core/enums.dart';
+import '../../../../types/enums.dart';
 import '../providers.dart';
 
 class AttendanceCheckList extends ConsumerWidget {

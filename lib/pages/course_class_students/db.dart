@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/database/database.dart';
-import '../../core/enums.dart';
+import '../../types/enums.dart';
 import 'types.dart';
 
 /// Returns the [ContributionStat] of the student with [studentId] in the

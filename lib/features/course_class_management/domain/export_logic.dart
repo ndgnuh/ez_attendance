@@ -13,7 +13,7 @@ import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
 import 'package:riverpod/riverpod.dart';
 
-import '../../../core/enums.dart';
+import '../../../types/enums.dart';
 import '../../attendance/domain/dao.dart';
 import '../../../states/course_classes.dart';
 

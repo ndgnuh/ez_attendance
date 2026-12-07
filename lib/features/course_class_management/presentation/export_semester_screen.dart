@@ -11,7 +11,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod/experimental/mutation.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../core/enums.dart';
+import '../../../types/enums.dart';
 import 'providers.dart';
 import 'widgets/semester_picker.dart';
 

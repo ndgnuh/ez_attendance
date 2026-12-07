@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/database_service.dart';
-import '../../core/enums.dart';
+import '../../types/enums.dart';
 import '../../features/course_class_management/domain/export_logic.dart';
 import '../../states/course_classes.dart';
 import 'page_model.dart';

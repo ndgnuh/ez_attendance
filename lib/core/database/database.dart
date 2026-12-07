@@ -10,7 +10,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/common.dart' show AllowedArgumentCount, CommonDatabase;
 
-import './../enums.dart';
+import '../../types/enums.dart';
 import './converters.dart';
 import './tables.dart';
 import './database.steps.dart';

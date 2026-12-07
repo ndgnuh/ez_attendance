@@ -1,5 +1,5 @@
 import '../../core/database/database.dart';
-import '../../core/enums.dart';
+import '../../types/enums.dart';
 import 'package:drift/drift.dart';
 import 'package:material_ui/material_ui.dart';
 

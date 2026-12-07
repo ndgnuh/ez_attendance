@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database_service.dart';
-import '../../../core/enums.dart';
+import '../../../types/enums.dart';
 
 export '../../../core/database_service.dart';
 
