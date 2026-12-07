@@ -1,5 +1,20 @@
 import 'enums.dart';
 
+/// The attendance and contribution scoring rules, with the date range of
+/// the scored sessions.
+///
+/// Only sessions from [startDate] to [endDate] are scored; a `null` date
+/// leaves that end of the range open. Both are `null` when the date range is
+/// not limited.
+typedef ScoringRules = ({
+  AttendanceScoringRule attendance,
+  ContributionScoringRule contribution,
+  DateTime? startDate,
+  DateTime? endDate,
+});
+
+typedef AttendanceStats = List<AttendanceStatus>;
+
 /// Luật tính điểm chuyên cần
 /// Các tier bao gồm:
 ///     1, 0, -1, -2

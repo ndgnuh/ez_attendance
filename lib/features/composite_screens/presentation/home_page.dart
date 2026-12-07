@@ -80,7 +80,7 @@ class _SettingsTab extends StatelessWidget {
               ListTile(
                 title: Text("Trang nháp"),
                 subtitle: Text("Thử nghiệm giao diện"),
-                onTap: () => router.toDraftPage(),
+                onTap: () => _showDraftPages(context),
               ),
             ],
           ),
@@ -88,4 +88,38 @@ class _SettingsTab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shows a bottom sheet listing the draft pages; tapping one opens it.
+Future<void> _showDraftPages(BuildContext context) {
+  final router = AppRouter(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheetContext) {
+      /// Closes the sheet, then opens a page with [open].
+      void go(VoidCallback open) {
+        Navigator.pop(sheetContext);
+        open();
+      }
+
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Symbols.info),
+              title: const Text("Thông tin lớp"),
+              onTap: () => go(router.toDraftPage),
+            ),
+            ListTile(
+              leading: const Icon(Symbols.rule),
+              title: const Text("Luật tính điểm"),
+              onTap: () => go(router.toScoringInputPage),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

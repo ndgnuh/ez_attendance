@@ -5,6 +5,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../features/attendance/attendance.dart';
 import '../pages/course_class_details/page.dart';
 import '../pages/draft/page.dart';
+import '../pages/scoring_input/page.dart';
+import '../types/scoring_rules.dart';
 import '../pages/course_class_students/page.dart';
 import '../pages/session_progress_note/page.dart';
 import '../features/composite_screens/composite_screens.dart';
@@ -83,6 +85,21 @@ class AppRouter {
   Future toSettingsPage() => simpleTo(SettingsPage());
 
   Future toDraftPage() => simpleTo(const DraftPage());
+
+  /// Opens the scoring input page and returns the entered rules, or `null`
+  /// if the user leaves without tapping done.
+  Future<ScoringRules?> toScoringInputPage({
+    AttendanceScoringRule? initialAttendanceRule,
+    ContributionScoringRule? initialContributionRule,
+    DateTime? initialStartDate,
+    DateTime? initialEndDate,
+  }) => ScoringInputPage.push(
+    context,
+    initialAttendanceRule: initialAttendanceRule,
+    initialContributionRule: initialContributionRule,
+    initialStartDate: initialStartDate,
+    initialEndDate: initialEndDate,
+  );
 
   Future toStudentSearchPage() => simpleTo(StudentSearchScreen());
 }
