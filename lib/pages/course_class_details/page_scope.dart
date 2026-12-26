@@ -158,7 +158,7 @@ class CourseClassDetailsPageScopeState
       sessions: sessions,
       contributionRecords: contributionRecords,
       attendanceRecords: attendanceRecords,
-      maxAbsents: 3,
+      maxAbsents: 5,
     );
     await FilePicker.saveFile(
       bytes: Uint8List.fromList(excel.encode()!),

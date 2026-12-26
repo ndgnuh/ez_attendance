@@ -148,9 +148,10 @@ void _writeContributionSheet({
 /// [attendanceRule].
 ///
 /// The [scoreSheet] has the score of each student. The [absentSheet] has
-/// [maxAbsents] columns, `absent_1`, `absent_2`, etc. Each one lists
-/// the ids of the students at that [AttendanceTier]. Students
-/// past the last column are not listed.
+/// [maxAbsents] columns, `absent_1`, `absent_2`, etc. Column `absent_k` lists
+/// the ids of the students that are logically absent at least k times, see
+/// [AttendanceTier.absentCount]. So a student with 3 absences is in the first
+/// 3 columns. This layout is made for another tool to read.
 ///
 /// The [attendanceRecords] must be in session order, since [attendanceRule] counts
 /// consecutive absences and lates.
@@ -162,7 +163,7 @@ void exportAttendanceScore({
   required List<AttendanceData> attendanceRecords,
   required int maxAbsents,
 }) {
-  assert(maxAbsents <= 4);
+  assert(maxAbsents <= 5);
   final attendanceByStudent = _groupByStudent(
     students: students,
     attendanceRecords: attendanceRecords,
@@ -183,32 +184,15 @@ void exportAttendanceScore({
     ),
   );
 
-  // Student ids of each absent tier
-  final absent1 = <String>[];
-  final absent2 = <String>[];
-  final absent3 = <String>[];
-  for (final MapEntry(key: student, value: studentAttendanceTier)
-      in tiers.entries) {
-    switch (studentAttendanceTier) {
-      case AttendanceTier.noPenalty:
-        break;
-      case AttendanceTier.absent1:
-        absent1.add(student.id);
-      case AttendanceTier.absent2:
-        absent2.add(student.id);
-      case AttendanceTier.absent3:
-        absent3.add(student.id);
-    }
-  }
-
-  // No tier has 4 absents, so the last column is always empty
-  final columns = [
-    ["absent_1", ...absent1],
-    ["absent_2", ...absent2],
-    ["absent_3", ...absent3],
-    ["absent_4"],
-  ];
-  _writeColumns(absentSheet, columns.take(maxAbsents));
+  // Column absent_k has the students with at least k logical absences
+  _writeColumns(absentSheet, [
+    for (var k = 1; k <= maxAbsents; k++)
+      [
+        "absent_$k",
+        for (final MapEntry(key: student, value: tier) in tiers.entries)
+          if (tier.absentCount >= k) student.id,
+      ],
+  ]);
 }
 
 /// Writes the students that are actually absent from each of [sessions] to
