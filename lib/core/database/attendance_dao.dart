@@ -92,6 +92,37 @@ extension AttendanceDao on AppDatabase {
       };
     });
   }
+
+  /// Query the attendance records of the course class with [classId], in
+  /// [Session.startTime] order.
+  ///
+  /// Only sessions from the day of [startDate] to the end of the day of
+  /// [endDate] are included; a `null` date leaves that end open. Sessions
+  /// with [Session.ignoreAttendance] are included too.
+  Selectable<AttendanceData> queryAttendanceRecords(
+    int classId, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) {
+    final stmt = select(attendance).join([
+      innerJoin(
+        session,
+        session.id.equalsExp(attendance.sessionId),
+        useColumns: false,
+      ),
+    ]);
+    stmt.where(session.courseClassId.equals(classId));
+    if (startDate != null) {
+      final from = DateTime(startDate.year, startDate.month, startDate.day);
+      stmt.where(session.startTime.isBiggerOrEqualValue(from));
+    }
+    if (endDate != null) {
+      final until = DateTime(endDate.year, endDate.month, endDate.day + 1);
+      stmt.where(session.startTime.isSmallerThanValue(until));
+    }
+    stmt.orderBy([OrderingTerm.asc(session.startTime)]);
+    return stmt.map((row) => row.readTable(attendance));
+  }
 }
 
 /// A [Selectable] with a single result, made by folding all the rows of

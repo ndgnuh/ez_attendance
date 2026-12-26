@@ -96,7 +96,8 @@ extension CourseClassesDao on AppDatabase {
     });
   }
 
-  /// Get list of students based on course class [id]
+  /// Get list of students based on course class [id], in [Student.sortKey]
+  /// order
   Selectable<StudentData> getClassStudentList({
     required int id,
   }) {
@@ -112,6 +113,7 @@ extension CourseClassesDao on AppDatabase {
     ]);
 
     stmt.where(courseClass.id.equals(id));
+    stmt.orderBy([OrderingTerm.asc(student.sortKey)]);
     return stmt.map((row) => row.readTable(student));
   }
 

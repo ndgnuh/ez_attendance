@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/database_service.dart';
+import '../../core/router.dart';
 import '../../types/enums.dart';
 import '../../features/course_class_management/domain/export_logic.dart';
+import '../../features/export_scores/export_scores.dart';
 import '../../states/course_classes.dart';
 import 'page_model.dart';
 
@@ -108,6 +110,38 @@ class CourseClassDetailsPageScopeState
     await FilePicker.saveFile(
       bytes: file.bytes,
       fileName: file.path,
+    );
+  }
+
+  /// Asks for the scoring rules, then where to save the contribution score
+  /// file of the course class, and saves it there.
+  ///
+  /// Does nothing if the user leaves the scoring rules page without tapping
+  /// done.
+  Future<void> exportContributionScore() async {
+    final rules = await context.router.toScoringInputPage();
+    if (rules == null || !mounted) return;
+
+    final classId = widget.courseClassId;
+    final pageData = ref.read(_pageDataProvider(classId)).requireValue;
+    final db = await ref.read(databaseProvider.future);
+    final students = await db.getClassStudentList(id: classId).get();
+    final attendanceRecords = await db
+        .queryAttendanceRecords(
+          classId,
+          startDate: rules.startDate,
+          endDate: rules.endDate,
+        )
+        .get();
+
+    final excel = exportContributionScoreXlsx(
+      contributionRule: rules.contribution,
+      students: students,
+      attendanceRecords: attendanceRecords,
+    );
+    await FilePicker.saveFile(
+      bytes: Uint8List.fromList(excel.encode()!),
+      fileName: "TichCuc_${pageData.courseClass.classCode}.xlsx",
     );
   }
 
