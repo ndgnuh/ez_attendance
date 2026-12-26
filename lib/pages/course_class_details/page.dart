@@ -3,6 +3,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router.dart';
+import '../../design.dart';
+import 'page_model.dart';
 import 'page_scope.dart';
 import 'widgets.dart';
 
@@ -14,98 +16,102 @@ class CourseClassDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final router = AppRouter(context);
     return CourseClassDetailsPageScope(
       courseClassId: id,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Thông tin lớp'),
-          actions: const [_MoreMenu()],
         ),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.all(context.gutter),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: context.gutter,
-            children: [
-              const CourseClassHeader(),
-              Row(
-                spacing: context.gutter,
-                children: [
-                  Expanded(
-                    child: NavigationCard(
-                      icon: Symbols.patient_list,
-                      label: "Danh sách lớp",
-                      onTap: () => router.toCourseClassStudentList(id),
-                    ),
-                  ),
-                  Expanded(
-                    child: NavigationCard(
-                      icon: Symbols.co_present,
-                      label: "Buổi học",
-                      onTap: () => router.toAttendanceSessionListPage(id),
-                    ),
-                  ),
-                ],
-              ),
-              const SectionTitle("Thời gian biểu"),
-              const ScheduleCard(),
-              const SectionTitle("Tiến độ gần nhất"),
-              const LatestNoteCard(),
-            ],
-          ),
-        ),
+        body: _DetailsBody(id: id),
       ),
     );
   }
 }
 
-/// The actions of the ⋮ menu.
-enum _MenuAction { save, share, delete }
+/// The sections of the page, each one is a card of list tiles.
+class _DetailsBody extends StatelessWidget {
+  final int id;
 
-/// The rarely used actions: saving, sharing and deleting the course class.
-class _MoreMenu extends StatelessWidget {
-  const _MoreMenu();
+  const _DetailsBody({required this.id});
 
   @override
   Widget build(BuildContext context) {
+    final router = AppRouter(context);
+    final scope = CourseClassDetailsPageScope.of(context);
+    final classCode = CourseClassDetailsModel.classCodeOf(context);
+    final course = CourseClassDetailsModel.courseOf(context);
+    final semester = CourseClassDetailsModel.semesterOf(context);
     final error = Theme.of(context).colorScheme.error;
-    return PopupMenuButton<_MenuAction>(
-      onSelected: (action) {
-        final scope = CourseClassDetailsPageScope.of(context);
-        switch (action) {
-          case _MenuAction.save:
-            scope.saveAttendanceFile();
-          case _MenuAction.share:
-            scope.shareAttendanceFile();
-          case _MenuAction.delete:
-            _confirmAndDelete(context);
-        }
-      },
-      itemBuilder:
-          (context) => [
-            const PopupMenuItem(
-              value: _MenuAction.save,
-              child: ListTile(
-                leading: Icon(Symbols.download),
-                title: Text("Lưu điểm danh"),
-              ),
-            ),
-            const PopupMenuItem(
-              value: _MenuAction.share,
-              child: ListTile(
-                leading: Icon(Symbols.share),
-                title: Text("Chia sẻ điểm danh"),
-              ),
-            ),
-            PopupMenuItem(
-              value: _MenuAction.delete,
-              child: ListTile(
-                leading: Icon(Symbols.delete, color: error),
-                title: Text("Xóa lớp", style: TextStyle(color: error)),
-              ),
-            ),
-          ],
+
+    final generalInfo = [
+      ListTile(
+        leading: const Icon(Symbols.tag),
+        title: const Text("Mã lớp"),
+        subtitle: Text(classCode),
+      ),
+      ListTile(
+        leading: const Icon(Symbols.book),
+        title: const Text("Học phần"),
+        subtitle: Text("${course.id} - ${course.name}"),
+      ),
+      ListTile(
+        leading: const Icon(Symbols.calendar_month),
+        title: const Text("Học kỳ"),
+        subtitle: Text(semester.name),
+      ),
+      ListTile(
+        leading: const Icon(Symbols.patient_list),
+        title: const Text("Danh sách lớp"),
+        subtitle: const Text("Tới trang danh sách lớp"),
+        trailing: const Icon(Symbols.chevron_forward),
+        onTap: () => router.toCourseClassStudentList(id),
+      ),
+      ListTile(
+        leading: const Icon(Symbols.co_present),
+        title: const Text("Buổi học"),
+        subtitle: const Text("Danh sách buổi học"),
+        trailing: const Icon(Symbols.chevron_forward),
+        onTap: () => router.toAttendanceSessionListPage(id),
+      ),
+      const LatestNoteTile(),
+    ];
+
+    const scheduleInfo = [LocationEditTile(), DayOfWeekTile(), PeriodsTile()];
+
+    final exportZone = [
+      ListTile(
+        leading: const Icon(Symbols.download),
+        title: const Text("Lưu điểm danh"),
+        subtitle: const Text("Lưu file điểm danh của lớp"),
+        onTap: () => scope.saveAttendanceFile(),
+      ),
+      ListTile(
+        leading: const Icon(Symbols.share),
+        title: const Text("Chia sẻ điểm danh"),
+        subtitle: const Text("Chia sẻ file điểm danh của lớp"),
+        onTap: () => scope.shareAttendanceFile(),
+      ),
+    ];
+
+    final dangerZone = [
+      ListTile(
+        leading: Icon(Symbols.delete, color: error),
+        title: Text("Xóa lớp", style: TextStyle(color: error)),
+        onTap: () => _confirmAndDelete(context),
+      ),
+    ];
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(context.gutter),
+      child: Column(
+        spacing: context.gutter,
+        children: [
+          CardSection(title: "Thông tin chung", children: generalInfo),
+          const CardSection(title: "Thời gian biểu", children: scheduleInfo),
+          CardSection(title: "Ngoại vi", children: exportZone),
+          CardSection(title: "Vùng nguy hiểm", children: dangerZone),
+        ],
+      ),
     );
   }
 }
