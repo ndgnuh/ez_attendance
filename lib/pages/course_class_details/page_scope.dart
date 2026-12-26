@@ -131,7 +131,7 @@ class CourseClassDetailsPageScopeState
           classId,
           startDate: rules.startDate,
           endDate: rules.endDate,
-          includeIgnoredSessions: false,
+          includeIgnoredSessions: true,
         )
         .get();
     final contributionRecords = await db

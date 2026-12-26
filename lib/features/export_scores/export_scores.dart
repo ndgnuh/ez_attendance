@@ -1,6 +1,8 @@
 /// Feature for exporting contribution and attendance score from a rule set
 library;
 
+import 'dart:math' as math;
+
 import 'package:excel_plus/excel_plus.dart';
 import 'package:intl/intl.dart';
 
@@ -14,7 +16,7 @@ import '../../types/scoring_rules.dart';
 /// The contribution sheet always comes first, before the attendance sheets.
 /// The [contributionRecords] and [attendanceRecords] are separate since a
 /// session may be ignored for attendance only. The [sessions] are those of
-/// the [attendanceRecords].
+/// the [contributionRecords], including the ignored ones.
 ///
 /// See [exportContributionScore], [exportAttendanceScore] and
 /// [exportActualAbsents] for the content of the sheets.
@@ -48,10 +50,98 @@ Excel exportScores({
   exportActualAbsents(
     sheet: excel["Thực vắng"],
     students: students,
+    sessions: [
+      for (final session in sessions)
+        if (!session.ignoreAttendance) session,
+    ],
+    attendanceRecords: attendanceRecords,
+  );
+  _writeAttendanceSheet(
+    sheet: excel["Điểm danh"],
+    students: students,
+    sessions: sessions,
+    attendanceRecords: attendanceRecords,
+  );
+  _writeContributionSheet(
+    sheet: excel["Điểm tích cực"],
+    students: students,
+    sessions: sessions,
+    attendanceRecords: contributionRecords,
+  );
+  return excel;
+}
+
+/// Builds an excel file with the attendance status and the number of
+/// contributions of each of [students] in each of [sessions].
+Excel exportAttendanceAndContribution({
+  required List<StudentData> students,
+  required List<SessionData> sessions,
+  required List<AttendanceData> attendanceRecords,
+}) {
+  final excel = Excel.createExcel();
+  const attendanceSheetName = "Điểm danh";
+  excel.rename(excel.getDefaultSheet()!, attendanceSheetName);
+
+  _writeAttendanceSheet(
+    sheet: excel[attendanceSheetName],
+    students: students,
+    sessions: sessions,
+    attendanceRecords: attendanceRecords,
+  );
+  _writeContributionSheet(
+    sheet: excel["Điểm tích cực"],
+    students: students,
     sessions: sessions,
     attendanceRecords: attendanceRecords,
   );
   return excel;
+}
+
+/// Writes the attendance status of each of [students] in each of [sessions]
+/// to [sheet].
+///
+/// Sessions with [SessionData.ignoreAttendance] are skipped.
+void _writeAttendanceSheet({
+  required Sheet sheet,
+  required List<StudentData> students,
+  required List<SessionData> sessions,
+  required List<AttendanceData> attendanceRecords,
+}) {
+  _writeSessionTable(
+    sheet: sheet,
+    students: students,
+    sessions: [
+      for (final session in sessions)
+        if (!session.ignoreAttendance) session,
+    ],
+    attendanceRecords: attendanceRecords,
+    valueOf: (record) => TextCellValue(
+      switch (record?.attendanceStatus) {
+        null || AttendanceStatus.unknown => "?",
+        AttendanceStatus.present => "Có",
+        AttendanceStatus.absent => "Vắng",
+        AttendanceStatus.late => "Muộn",
+        AttendanceStatus.excused => "Phép",
+      },
+    ),
+  );
+}
+
+/// Writes the number of contributions of each of [students] in each of
+/// [sessions] to [sheet].
+void _writeContributionSheet({
+  required Sheet sheet,
+  required List<StudentData> students,
+  required List<SessionData> sessions,
+  required List<AttendanceData> attendanceRecords,
+}) {
+  _writeSessionTable(
+    sheet: sheet,
+    students: students,
+    sessions: sessions,
+    attendanceRecords: attendanceRecords,
+    valueOf: (record) => IntCellValue(record?.numContributions ?? 0),
+  );
 }
 
 /// Writes the attendance score of each of [students], scored by
@@ -195,6 +285,93 @@ Map<StudentData, List<T>> _groupByStudent<T>({
   };
 }
 
+/// Writes a table to [sheet], with one row for each of [students] and one
+/// column for each of [sessions].
+///
+/// Each cell has the [valueOf] the record of the student in the session, or
+/// of `null` if there is no record.
+void _writeSessionTable({
+  required Sheet sheet,
+  required List<StudentData> students,
+  required List<SessionData> sessions,
+  required List<AttendanceData> attendanceRecords,
+  required CellValue Function(AttendanceData? record) valueOf,
+}) {
+  final records = {
+    for (final record in attendanceRecords)
+      (record.sessionId, record.studentId): record,
+  };
+  final dateFormat = DateFormat("dd-MM-yyyy");
+  final rows = <List<CellValue>>[
+    [
+      TextCellValue("MSSV"),
+      TextCellValue("Họ và tên"),
+      for (final session in sessions)
+        TextCellValue(dateFormat.format(session.startTime)),
+    ],
+    for (final student in students)
+      [
+        TextCellValue(student.id),
+        TextCellValue(student.name),
+        for (final session in sessions)
+          valueOf(records[(session.id, student.id)]),
+      ],
+  ];
+
+  final baseStyle = CellStyle(
+    verticalAlign: VerticalAlign.Center,
+    horizontalAlign: HorizontalAlign.Center,
+    fontFamily: "Times New Roman",
+    fontSize: 11,
+  );
+  final headerStyle = baseStyle.copyWith(boldVal: true);
+  final studentStyle = baseStyle.copyWith(
+    horizontalAlignVal: HorizontalAlign.Left,
+  );
+  for (final (rowIndex, row) in rows.indexed) {
+    for (final (columnIndex, value) in row.indexed) {
+      sheet.updateCell(
+        CellIndex.indexByColumnRow(
+          columnIndex: columnIndex,
+          rowIndex: rowIndex,
+        ),
+        value,
+        cellStyle: switch ((rowIndex, columnIndex)) {
+          (0, _) => headerStyle,
+          (_, 0 || 1) => studentStyle,
+          _ => baseStyle,
+        },
+      );
+    }
+
+    // Setting the default row height instead breaks the Microsoft 365 web
+    // view, so the height is set for every row
+    sheet.setRowHeight(rowIndex, 18.0);
+  }
+
+  _setAutoWidth(sheet);
+}
+
+/// Sets the width of each column of [sheet] to fit its longest text.
+void _setAutoWidth(Sheet sheet) {
+  final rows = sheet.rows;
+  for (var column = 0; column < sheet.maxColumns; column++) {
+    final maxLength = rows
+        .map((row) => row[column]?.value?.toString().length ?? 0)
+        .fold(0, math.max);
+    sheet.setColumnWidth(column, _calcAutoWidth(maxLength));
+  }
+}
+
+/// Returns the width of a column whose longest text has [numChars]
+/// characters.
+///
+/// This formula is from the source of the excel package.
+double _calcAutoWidth(int numChars) {
+  const padding = 1;
+  return ((numChars * 7.0 + 9.0) / 7.0 * 256).truncate() / 256 + padding * 2;
+}
+
 /// Writes each of [columns] to [sheet], from the first row.
 void _writeColumns(Sheet sheet, Iterable<List<String>> columns) {
   for (final (columnIndex, column) in columns.indexed) {
@@ -208,6 +385,7 @@ void _writeColumns(Sheet sheet, Iterable<List<String>> columns) {
       );
     }
   }
+  _setAutoWidth(sheet);
 }
 
 /// Writes a header row to [sheet], then one row for each student of [scores].
@@ -228,4 +406,5 @@ void _writeScores({
       score,
     ]);
   }
+  _setAutoWidth(sheet);
 }
