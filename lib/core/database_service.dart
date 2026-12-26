@@ -19,6 +19,7 @@ final databaseProvider = FutureProvider<AppDatabase>((ref) async {
   }
 
   final db = AppDatabase.openLocalDatabase(dbPath);
+  ref.onDispose(db.close);
   return db;
 });
 

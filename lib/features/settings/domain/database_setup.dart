@@ -95,6 +95,9 @@ class DatabaseSetupLogic {
 
       /// Save the database path preference
       ref.read(appDatabasePathProvider.notifier).set(outputPath);
+
+      /// Overwriting the current db keeps the same path, which does not reload it
+      ref.invalidate(databaseProvider);
     }
   }
 }
