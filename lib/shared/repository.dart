@@ -6,14 +6,10 @@ import 'package:riverpod/riverpod.dart';
 
 import '../core/database_service.dart';
 
+@Deprecated('Use the DAO extensions on AppDatabase instead')
 final commonRepositoryProvider = FutureProvider((ref) async {
   final db = await ref.watch(databaseProvider.future);
   return CommonDataRepository(db: db);
-});
-
-final periodListProvider = StreamProvider((ref) async* {
-  final repo = await ref.watch(commonRepositoryProvider.future);
-  yield* repo.watchPeriodList();
 });
 
 final semesterListProvider = StreamProvider((ref) async* {
@@ -22,17 +18,11 @@ final semesterListProvider = StreamProvider((ref) async* {
   yield* stmt;
 });
 
+@Deprecated('Use the DAO extensions on AppDatabase instead')
 class CommonDataRepository {
   final AppDatabase db;
 
   CommonDataRepository({required this.db});
-
-  /// Watch list of period
-  Stream<List<PeriodData>> watchPeriodList() {
-    final stmt = db.select(db.period);
-    stmt.orderBy([(r) => OrderingTerm.asc(r.id)]);
-    return stmt.watch();
-  }
 
   /// List all the semesters in a descend order.
   Stream<List<SemesterData>> watchSemesterList() {

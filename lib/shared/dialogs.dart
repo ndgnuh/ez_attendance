@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/database_service.dart';
+import '../states/periods.dart';
 import 'context.dart';
-import 'repository.dart';
 
 Future<void> showAlert({
   required String title,

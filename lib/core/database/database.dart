@@ -17,6 +17,7 @@ import './database.steps.dart';
 
 export './attendance_dao.dart';
 export './classes_dao.dart';
+export './period_dao.dart';
 export './semester_dao.dart';
 export './extensions.dart';
 
