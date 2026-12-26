@@ -15,6 +15,40 @@ typedef ScoringRules = ({
 
 typedef AttendanceStats = List<AttendanceStatus>;
 
+/// The attendance result of a student.
+///
+/// The number of each `absent` tier is the number of violated tiers of the
+/// [AttendanceScoringRule] ("logical" absences), not of missed sessions.
+enum AttendanceTier {
+  noPenalty,
+  absent1,
+  absent2,
+  absent3;
+
+  /// The attendance score of this tier.
+  int get toScore => switch (this) {
+    noPenalty => 1,
+    absent1 => 0,
+    absent2 => -1,
+    absent3 => -2,
+  };
+}
+
+/// The contribution result of a student, which is the highest requirement
+/// of the [ContributionScoringRule] that is met.
+enum ContributionTier {
+  none,
+  first,
+  second;
+
+  /// The contribution score of this tier.
+  double get toScore => switch (this) {
+    none => 0.0,
+    first => 0.5,
+    second => 1.0,
+  };
+}
+
 /// Luật tính điểm chuyên cần
 /// Các tier bao gồm:
 ///     1, 0, -1, -2
@@ -43,14 +77,14 @@ class AttendanceScoringRule {
     );
   }
 
-  /// Get the tier (1, 0, -1 or -2) of a student from their
-  /// [attendanceStatus] in session order.
+  /// Get the [AttendanceTier] of a student from their [attendanceStatus] in
+  /// session order.
   ///
   /// Tier `i` is violated when the number of absences, the longest absence
   /// streak or the longest late streak reaches its `i`-th count.
   /// [AttendanceStatus.unknown] sessions are skipped, and other statuses
   /// break the streaks.
-  int getTier({required List<AttendanceStatus> attendanceStatus}) {
+  AttendanceTier getTier({required List<AttendanceStatus> attendanceStatus}) {
     var absentCount = 0;
     var absentStreak = 0;
     var maxAbsentStreak = 0;
@@ -80,15 +114,20 @@ class AttendanceScoringRule {
       return i < counts.length && value >= counts[i];
     }
 
-    var tier = 1;
+    var violatedTiers = 0;
     for (var i = 0; i < 3; i++) {
       if (reaches(absentCounts, i, absentCount) ||
           reaches(consecutiveAbsentCounts, i, maxAbsentStreak) ||
           reaches(consecutiveLates, i, maxLateStreak)) {
-        tier--;
+        violatedTiers++;
       }
     }
-    return tier;
+    return switch (violatedTiers) {
+      0 => AttendanceTier.noPenalty,
+      1 => AttendanceTier.absent1,
+      2 => AttendanceTier.absent2,
+      _ => AttendanceTier.absent3,
+    };
   }
 }
 
@@ -104,13 +143,15 @@ class ContributionScoringRule({
   factory ContributionScoringRule.relax() =>
       .new(firstTierRequirement: 1, secondTierRequirement: 2);
 
-  double score(int contributionCount) {
+  /// Get the [ContributionTier] of a student from their total number of
+  /// contributions.
+  ContributionTier getTier(int contributionCount) {
     if (contributionCount >= secondTierRequirement) {
-      return 1;
+      return ContributionTier.second;
     }
     if (contributionCount >= firstTierRequirement) {
-      return 0.5;
+      return ContributionTier.first;
     }
-    return 0.0;
+    return ContributionTier.none;
   }
 }
