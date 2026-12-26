@@ -47,26 +47,22 @@ class DatabaseSetupLogic {
 
   const DatabaseSetupLogic(this.ref);
 
+  /// Asks for an existing database file, then uses it as the app database.
   Future<void> pickExistingDatabase([BuildContext? context]) async {
-    final Directory? rootDirectory;
+    final String? databasePath;
     if (Platform.isAndroid) {
-      rootDirectory = Directory(await getSdcardPathAndroid());
-    } else {
-      final rootDirectoryPath = await FilePicker.getDirectoryPath(
-        dialogTitle: "Chọn thư mục lưu CSDL",
+      databasePath = await FilesystemPicker.openBottomSheet(
+        context: context ?? navigationKey.currentContext!,
+        title: "Chọn CSDL",
+        pickText: 'Chọn cơ sở dữ liệu',
+        fsType: FilesystemType.file,
+        rootDirectory: Directory(await getSdcardPathAndroid()),
+        fileTileSelectMode: FileTileSelectMode.wholeTile,
       );
-      if (rootDirectoryPath == null) return;
-      rootDirectory = Directory(rootDirectoryPath);
+    } else {
+      final file = await FilePicker.pickFile(dialogTitle: "Chọn CSDL");
+      databasePath = file?.path;
     }
-
-    final databasePath = await FilesystemPicker.openBottomSheet(
-      context: context ?? navigationKey.currentContext!,
-      title: "Chọn CSDL",
-      pickText: 'Chọn cơ sở dữ liệu',
-      fsType: FilesystemType.file,
-      rootDirectory: rootDirectory,
-      fileTileSelectMode: FileTileSelectMode.wholeTile,
-    );
 
     if (databasePath != null) {
       ref.read(appDatabasePathProvider.notifier).set(databasePath);
