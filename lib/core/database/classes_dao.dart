@@ -307,11 +307,12 @@ extension CourseClassesDao on AppDatabase {
     assert(startPeriod != null || endPeriod != null);
     final stmt = update(courseClass);
     stmt.where((r) => r.id.equals(classId));
-    if (startPeriod != null) {
-      stmt.write(CourseClassCompanion(fromPeriod: Value(startPeriod.id)));
-    } else if (endPeriod != null) {
-      stmt.write(CourseClassCompanion(toPeriod: Value(endPeriod.id)));
-    }
+    await stmt.write(
+      CourseClassCompanion(
+        fromPeriod: Value.absentIfNull(startPeriod?.id),
+        toPeriod: Value.absentIfNull(endPeriod?.id),
+      ),
+    );
   }
 
   /// Get attendance records base on mutiple filters

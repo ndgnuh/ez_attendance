@@ -69,10 +69,10 @@ class CourseClassDetailsPageScopeState
     );
   }
 
-  /// Sets the start period of the course class to [startPeriod], or the end
+  /// Sets the start period of the course class to [startPeriod] and the end
   /// period to [endPeriod].
   ///
-  /// Only [startPeriod] is set if both are given.
+  /// A period that is not given is left unchanged.
   Future<void> updatePeriods({
     PeriodData? startPeriod,
     PeriodData? endPeriod,

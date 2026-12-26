@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/database_service.dart';
 import '../../types/enums.dart';
 import '../../shared/dialogs.dart';
+import '../../widgets/period_range_picker.dart';
 import 'page_model.dart';
 import 'page_scope.dart';
 
@@ -38,7 +39,7 @@ class DayOfWeekTile extends StatelessWidget {
 
 /// Shows and edits the start and end periods of the course class.
 ///
-/// Tapping it asks for the start period, then for the end period.
+/// Tapping it shows a [PeriodRangePicker] in a bottom sheet.
 class PeriodsTile extends StatelessWidget {
   const PeriodsTile({super.key});
 
@@ -62,17 +63,16 @@ class PeriodsTile extends StatelessWidget {
       onTap: () async {
         final scope = CourseClassDetailsPageScope.of(context);
 
-        final newStart = await PeriodSelectionDialog.show<PeriodData>(
-          titleText: "Tiết bắt đầu",
+        final range = await PeriodRangePicker.showAsBottomSheet(
+          context: context,
+          initialStart: start,
+          initialEnd: end,
         );
-        if (newStart == null) return;
-        await scope.updatePeriods(startPeriod: newStart);
-
-        final newEnd = await PeriodSelectionDialog.show<PeriodData>(
-          titleText: "Tiết kết thúc",
+        if (range == null) return;
+        await scope.updatePeriods(
+          startPeriod: range.start,
+          endPeriod: range.end,
         );
-        if (newEnd == null) return;
-        await scope.updatePeriods(endPeriod: newEnd);
       },
     );
   }
