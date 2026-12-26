@@ -9,7 +9,7 @@ import 'dart:math' as math;
 
 import 'package:archive/archive.dart';
 import 'package:drift/drift.dart';
-import 'package:excel/excel.dart';
+import 'package:excel_plus/excel_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:riverpod/riverpod.dart';
 
