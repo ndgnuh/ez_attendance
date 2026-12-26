@@ -44,19 +44,19 @@ class AttendanceScoringRule {
   }
 
   /// Get the tier (1, 0, -1 or -2) of a student from their
-  /// [attendendanceStatus] in session order.
+  /// [attendanceStatus] in session order.
   ///
   /// Tier `i` is violated when the number of absences, the longest absence
   /// streak or the longest late streak reaches its `i`-th count.
   /// [AttendanceStatus.unknown] sessions are skipped, and other statuses
   /// break the streaks.
-  int getTier({required List<AttendanceStatus> attendendanceStatus}) {
+  int getTier({required List<AttendanceStatus> attendanceStatus}) {
     var absentCount = 0;
     var absentStreak = 0;
     var maxAbsentStreak = 0;
     var lateStreak = 0;
     var maxLateStreak = 0;
-    for (final status in attendendanceStatus) {
+    for (final status in attendanceStatus) {
       switch (status) {
         case AttendanceStatus.unknown:
           continue;

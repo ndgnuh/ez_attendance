@@ -86,6 +86,12 @@ class _DetailsBody extends StatelessWidget {
         onTap: () => scope.saveAttendanceFile(),
       ),
       ListTile(
+        leading: const Icon(Symbols.download),
+        title: const Text("Xuất điểm chuyên cần - tích cực"),
+        subtitle: const Text("Tính điểm & xuất file XLSX để upload lên Số hóa"),
+        onTap: () => null,
+      ),
+      ListTile(
         leading: const Icon(Symbols.share),
         title: const Text("Chia sẻ điểm danh"),
         subtitle: const Text("Chia sẻ file điểm danh của lớp"),
@@ -125,20 +131,19 @@ Future<void> _confirmAndDelete(BuildContext context) async {
   // Last confirmation
   final ok = await showDialog(
     context: context,
-    builder:
-        (context) => AlertDialog(
-          title: Text("Xóa lớp?"),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text("Hủy"),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text("Xóa", style: TextStyle(color: Colors.redAccent)),
-            ),
-          ],
+    builder: (context) => AlertDialog(
+      title: Text("Xóa lớp?"),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text("Hủy"),
         ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text("Xóa", style: TextStyle(color: Colors.redAccent)),
+        ),
+      ],
+    ),
   );
 
   // User does not confirm
