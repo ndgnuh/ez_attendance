@@ -4,6 +4,14 @@
 
 ## Change log
 
+- v1.6:
+    - Export attendance and contribution scores, with editable scoring rules and date range
+    - The score file also lists logical and real absences, raw attendance and contributions
+    - Class details are back to cards of list tiles
+    - Pick the start and end periods together in one bottom sheet
+    - Exported sheets have auto width columns
+    - On desktop, pick the database file directly
+    - Close the old database when switching to another one
 - v1.5:
     - new layout for class details
     - Save, share and delete a class from the ⋮ menu on the class details page
