@@ -93,16 +93,68 @@ extension AttendanceDao on AppDatabase {
     });
   }
 
+  /// Whether a session belongs to the course class with [classId] and is
+  /// from the day of [startDate] to the end of the day of [endDate].
+  ///
+  /// A `null` date leaves that end open. Sessions with
+  /// [Session.ignoreAttendance] are included only if
+  /// [includeIgnoredSessions].
+  Expression<bool> _isSessionInRange(
+    int classId, {
+    required DateTime? startDate,
+    required DateTime? endDate,
+    required bool includeIgnoredSessions,
+  }) {
+    var condition = session.courseClassId.equals(classId);
+    if (!includeIgnoredSessions) {
+      condition = condition & session.ignoreAttendance.equals(false);
+    }
+    if (startDate != null) {
+      final from = DateTime(startDate.year, startDate.month, startDate.day);
+      condition = condition & session.startTime.isBiggerOrEqualValue(from);
+    }
+    if (endDate != null) {
+      final until = DateTime(endDate.year, endDate.month, endDate.day + 1);
+      condition = condition & session.startTime.isSmallerThanValue(until);
+    }
+    return condition;
+  }
+
+  /// Query the sessions of the course class with [classId], in
+  /// [Session.startTime] order.
+  ///
+  /// The sessions are filtered the same way as in [queryAttendanceRecords].
+  Selectable<SessionData> querySessions(
+    int classId, {
+    DateTime? startDate,
+    DateTime? endDate,
+    required bool includeIgnoredSessions,
+  }) {
+    final stmt = select(session);
+    stmt.where(
+      (_) => _isSessionInRange(
+        classId,
+        startDate: startDate,
+        endDate: endDate,
+        includeIgnoredSessions: includeIgnoredSessions,
+      ),
+    );
+    stmt.orderBy([(session) => OrderingTerm.asc(session.startTime)]);
+    return stmt;
+  }
+
   /// Query the attendance records of the course class with [classId], in
   /// [Session.startTime] order.
   ///
   /// Only sessions from the day of [startDate] to the end of the day of
   /// [endDate] are included; a `null` date leaves that end open. Sessions
-  /// with [Session.ignoreAttendance] are included too.
+  /// with [Session.ignoreAttendance] are included only if
+  /// [includeIgnoredSessions].
   Selectable<AttendanceData> queryAttendanceRecords(
     int classId, {
     DateTime? startDate,
     DateTime? endDate,
+    required bool includeIgnoredSessions,
   }) {
     final stmt = select(attendance).join([
       innerJoin(
@@ -111,15 +163,14 @@ extension AttendanceDao on AppDatabase {
         useColumns: false,
       ),
     ]);
-    stmt.where(session.courseClassId.equals(classId));
-    if (startDate != null) {
-      final from = DateTime(startDate.year, startDate.month, startDate.day);
-      stmt.where(session.startTime.isBiggerOrEqualValue(from));
-    }
-    if (endDate != null) {
-      final until = DateTime(endDate.year, endDate.month, endDate.day + 1);
-      stmt.where(session.startTime.isSmallerThanValue(until));
-    }
+    stmt.where(
+      _isSessionInRange(
+        classId,
+        startDate: startDate,
+        endDate: endDate,
+        includeIgnoredSessions: includeIgnoredSessions,
+      ),
+    );
     stmt.orderBy([OrderingTerm.asc(session.startTime)]);
     return stmt.map((row) => row.readTable(attendance));
   }

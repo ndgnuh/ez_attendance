@@ -89,7 +89,7 @@ class _DetailsBody extends StatelessWidget {
         leading: const Icon(Symbols.download),
         title: const Text("Xuất điểm chuyên cần - tích cực"),
         subtitle: const Text("Tính điểm & xuất file XLSX để upload lên Số hóa"),
-        onTap: () => scope.exportContributionScore(),
+        onTap: () => scope.saveScoreFile(),
       ),
       ListTile(
         leading: const Icon(Symbols.share),

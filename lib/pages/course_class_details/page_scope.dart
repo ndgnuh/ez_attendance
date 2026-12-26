@@ -32,8 +32,8 @@ class CourseClassDetailsPageScope extends ConsumerStatefulWidget {
   ///
   /// This does not make [context] depend on the scope.
   static CourseClassDetailsPageScopeState of(BuildContext context) {
-    final state =
-        context.findAncestorStateOfType<CourseClassDetailsPageScopeState>();
+    final state = context
+        .findAncestorStateOfType<CourseClassDetailsPageScopeState>();
     assert(state != null, 'No CourseClassDetailsPageScope found in context');
     return state!;
   }
@@ -113,12 +113,12 @@ class CourseClassDetailsPageScopeState
     );
   }
 
-  /// Asks for the scoring rules, then where to save the contribution score
-  /// file of the course class, and saves it there.
+  /// Asks for the scoring rules, then where to save the contribution and
+  /// attendance score file of the course class, and saves it there.
   ///
   /// Does nothing if the user leaves the scoring rules page without tapping
   /// done.
-  Future<void> exportContributionScore() async {
+  Future<void> saveScoreFile() async {
     final rules = await context.router.toScoringInputPage();
     if (rules == null || !mounted) return;
 
@@ -126,22 +126,43 @@ class CourseClassDetailsPageScopeState
     final pageData = ref.read(_pageDataProvider(classId)).requireValue;
     final db = await ref.read(databaseProvider.future);
     final students = await db.getClassStudentList(id: classId).get();
+    final sessions = await db
+        .querySessions(
+          classId,
+          startDate: rules.startDate,
+          endDate: rules.endDate,
+          includeIgnoredSessions: false,
+        )
+        .get();
+    final contributionRecords = await db
+        .queryAttendanceRecords(
+          classId,
+          startDate: rules.startDate,
+          endDate: rules.endDate,
+          includeIgnoredSessions: true,
+        )
+        .get();
     final attendanceRecords = await db
         .queryAttendanceRecords(
           classId,
           startDate: rules.startDate,
           endDate: rules.endDate,
+          includeIgnoredSessions: false,
         )
         .get();
 
-    final excel = exportContributionScoreXlsx(
+    final excel = exportScores(
       contributionRule: rules.contribution,
+      attendanceRule: rules.attendance,
       students: students,
+      sessions: sessions,
+      contributionRecords: contributionRecords,
       attendanceRecords: attendanceRecords,
+      maxAbsents: 3,
     );
     await FilePicker.saveFile(
       bytes: Uint8List.fromList(excel.encode()!),
-      fileName: "TichCuc_${pageData.courseClass.classCode}.xlsx",
+      fileName: "ChuyenCan_TichCuc_${pageData.courseClass.classCode}.xlsx",
     );
   }
 
@@ -154,8 +175,7 @@ class CourseClassDetailsPageScopeState
         XFile.fromData(
           file.bytes,
           name: file.path,
-          mimeType:
-              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         ),
       ],
     );
@@ -196,15 +216,14 @@ class CourseClassDetailsPageScopeState
 }
 
 /// Everything the course class details page shows.
-typedef _PageData =
-    ({
-      CourseClassData courseClass,
-      CourseData course,
-      SemesterData semester,
-      PeriodData? startPeriod,
-      PeriodData? endPeriod,
-      String? latestNote,
-    });
+typedef _PageData = ({
+  CourseClassData courseClass,
+  CourseData course,
+  SemesterData semester,
+  PeriodData? startPeriod,
+  PeriodData? endPeriod,
+  String? latestNote,
+});
 
 /// Watches the course class with the given id, along with its course,
 /// semester, start period, end period and latest progress note.
